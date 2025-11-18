@@ -1,0 +1,41 @@
+MAIN_FLAGS = -Wall -Werror -Wextra
+TESTS_FLAGS = -lcheck -lm -lsubunit
+GCOV_REPORT_FLAGS = -lcheck -lm -lsubunit -fprofile-arcs -ftest-coverage
+OBJ_DIR = objectFiles
+LIB_DIR = library
+TEST_DIR = tests
+GCOV_REPORT_DIR = gcov_report
+
+
+all: f_matrix.a
+
+
+f_matrix.a:
+	gcc $(MAIN_FLAGS) -c f_matrix.c -o $(OBJ_DIR)/f_matrix.o
+	ar r $(LIB_DIR)/f_matrix.a $(OBJ_DIR)/*.o
+
+
+test: 
+	checkmk clean_mode=1 tests.check > tests.c
+	gcc $(MAIN_FLAGS) tests.c f_matrix.c $(TESTS_FLAGS) -o $(TEST_DIR)/run_tests
+
+
+gcov_report:
+	gcc $(MAIN_FLAGS) tests.c f_matrix.c $(GCOV_REPORT_FLAGS) -o $(GCOV_REPORT_DIR)/run_tests_gcov
+	$(GCOV_REPORT_DIR)/./run_tests_gcov
+	rm -f $(GCOV_REPORT_DIR)/run_tests_gcov-tests.gcda $(GCOV_REPORT_DIR)/run_tests_gcov-tests.gcno
+	gcovr -r . --html --html-details -o $(GCOV_REPORT_DIR)/coverage_report.html
+
+
+clean:
+	rm -f $(LIB_DIR)/*.a
+	rm -f $(OBJ_DIR)/*.o
+	rm -f $(TEST_DIR)/run_tests
+	rm -f $(GCOV_REPORT_DIR)/*.css
+	rm -f $(GCOV_REPORT_DIR)/*.html
+	rm -f $(GCOV_REPORT_DIR)/*.gcda
+	rm -f $(GCOV_REPORT_DIR)/*.gcno
+	rm -f $(GCOV_REPORT_DIR)/run_tests_gcov
+
+
+.PHONY: gcov_report
